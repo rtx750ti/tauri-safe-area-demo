@@ -1,16 +1,6 @@
 import { ref, type Ref } from 'vue'
 import { getInsets, type Insets } from 'tauri-plugin-safe-area-insets'
-
-// 键盘事件详情接口
-interface KeyboardEventDetail {
-  height: number // dp 单位的高度
-  heightPx?: number // px 单位的高度（可选）
-}
-
-// 自定义键盘事件接口
-interface KeyboardEvent extends Event {
-  detail: KeyboardEventDetail
-}
+import { createKeyboardAdapter, type KeyboardAdapter } from './adapter'
 
 export class SafeArea {
   top: Ref<number>
@@ -21,11 +11,7 @@ export class SafeArea {
   keyboardAnimation: Ref<boolean>
 
   resizeObserver: ResizeObserver | null = null
-  keyboardShowHandler: (event: Event) => void
-  keyboardHideHandler: (event: Event) => void
-  keyboardHeightChangeHandler: (event: Event) => void
-  keyboardAnimationStartHandler: (event: Event) => void
-  keyboardAnimationEndHandler: (event: Event) => void
+  keyboardAdapter: KeyboardAdapter
 
   constructor() {
     this.top = ref(0)
@@ -35,38 +21,15 @@ export class SafeArea {
     this.keyboardHeight = ref(0)
     this.keyboardAnimation = ref(false)
 
-    // 初始化键盘高度变化处理器（每一帧都会触发）
-    this.keyboardHeightChangeHandler = (event: Event) => {
-      const keyboardEvent = event as KeyboardEvent
-      const height = keyboardEvent.detail?.height || 0
-      const heightPx = keyboardEvent.detail?.heightPx || 0
-      this.setKeyboardHeight(height)
-      console.log('[SafeArea] 键盘高度变化:', height, 'dp,', heightPx, 'px')
-    }
+    // 创建键盘适配器
+    this.keyboardAdapter = createKeyboardAdapter()
 
-    // 初始化键盘显示处理器
-    this.keyboardShowHandler = (event: Event) => {
-      const keyboardEvent = event as KeyboardEvent
-      const height = keyboardEvent.detail?.height || 0
-      console.log('[SafeArea] 键盘显示，高度:', height)
-    }
-
-    // 初始化键盘隐藏处理器
-    this.keyboardHideHandler = () => {
-      console.log('[SafeArea] 键盘隐藏')
-    }
-
-    // 初始化键盘动画开始处理器
-    this.keyboardAnimationStartHandler = () => {
-      console.log('[SafeArea] 键盘动画开始')
-      this.keyboardAnimation.value = true
-    }
-
-    // 初始化键盘动画结束处理器
-    this.keyboardAnimationEndHandler = () => {
-      console.log('[SafeArea] 键盘动画结束')
-      this.keyboardAnimation.value = false
-    }
+    // 初始化键盘适配器
+    this.keyboardAdapter.init({
+      keyboardHeight: this.keyboardHeight,
+      keyboardAnimation: this.keyboardAnimation,
+      setKeyboardHeight: this.setKeyboardHeight.bind(this),
+    })
   }
 
   async init() {
@@ -118,24 +81,11 @@ export class SafeArea {
       }
     }
 
-    const handleKeyboard = () => {
-      // 监听键盘高度实时变化事件（每一帧）
-      window.addEventListener('keyboardHeightChange', this.keyboardHeightChangeHandler)
-      // 监听键盘显示事件
-      window.addEventListener('keyboardDidShow', this.keyboardShowHandler)
-      // 监听键盘隐藏事件
-      window.addEventListener('keyboardDidHide', this.keyboardHideHandler)
-      // 监听键盘动画开始事件
-      window.addEventListener('keyboardAnimationStart', this.keyboardAnimationStartHandler)
-      // 监听键盘动画结束事件
-      window.addEventListener('keyboardAnimationEnd', this.keyboardAnimationEndHandler)
-      console.log('[SafeArea] 键盘事件监听已启动')
-    }
-
     // 启动窗口大小监听
     handleResize()
-    // 启动键盘事件监听
-    handleKeyboard()
+
+    // 启动键盘事件监听（通过适配器）
+    this.keyboardAdapter.listen()
   }
 
   async unListen() {
@@ -150,12 +100,9 @@ export class SafeArea {
       console.warn('[SafeArea] 使用 resize 事件的情况下无法完全清理监听器')
     }
 
-    // 移除键盘事件监听
-    window.removeEventListener('keyboardHeightChange', this.keyboardHeightChangeHandler)
-    window.removeEventListener('keyboardDidShow', this.keyboardShowHandler)
-    window.removeEventListener('keyboardDidHide', this.keyboardHideHandler)
-    window.removeEventListener('keyboardAnimationStart', this.keyboardAnimationStartHandler)
-    window.removeEventListener('keyboardAnimationEnd', this.keyboardAnimationEndHandler)
+    // 移除键盘事件监听（通过适配器）
+    this.keyboardAdapter.unListen()
+
     console.log('[SafeArea] 所有事件监听已移除')
   }
 
