@@ -1,19 +1,18 @@
-import { createApp, onUnmounted } from 'vue'
+import { createApp } from 'vue'
 import App from './App.vue'
 import 'virtual:uno.css'
 import './style/global/default.scss'
 import { SafeArea } from './safe-area/SafeArea'
 
-createApp(App).mount('#app')
-
+// 创建 SafeArea 实例
 const safeArea = new SafeArea()
 safeArea.init()
 safeArea.listen()
 
-onUnmounted(async () => {
-  try {
-    await safeArea.unListen()
-  } catch (error) {
-    console.error('SafeArea unListen error', error)
-  }
-})
+// 创建 Vue 应用并提供 SafeArea 实例
+const app = createApp(App)
+app.provide('safeArea', safeArea)
+app.mount('#app')
+
+// 导出 safeArea 实例供其他地方使用
+export { safeArea }
