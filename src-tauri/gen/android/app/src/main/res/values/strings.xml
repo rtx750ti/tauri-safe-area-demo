@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">tauri_safe_area_demo</string>
+    <string name="main_activity_title">tauri_safe_area_demo</string>
+</resources>
