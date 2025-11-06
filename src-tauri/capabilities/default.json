@@ -6,6 +6,7 @@
   "permissions": [
     "core:default",
     "opener:default",
-    "safe-area-insets:default"
+    "safe-area-insets:default",
+    "safe-area:default"
   ]
 }

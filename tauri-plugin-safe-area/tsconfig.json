@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "es2021",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "skipLibCheck": true,
+    "strict": true,
+    "noUnusedLocals": false,
+    "noImplicitAny": true,
+    "noEmit": true,
+    "jsx": "preserve"
+  },
+  "include": ["safe-area/**/*.ts", "safe-area/**/*.vue"],
+  "exclude": ["dist-js", "node_modules"]
+}

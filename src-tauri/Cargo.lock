@@ -3694,6 +3694,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tauri-plugin-safe-area"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "tauri",
+ "tauri-plugin",
+ "thiserror 2.0.17",
+]
+
+[[package]]
 name = "tauri-plugin-safe-area-insets"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3814,6 +3824,7 @@ dependencies = [
  "tauri",
  "tauri-build",
  "tauri-plugin-opener",
+ "tauri-plugin-safe-area",
  "tauri-plugin-safe-area-insets",
 ]
 

@@ -44,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { SafeAreaSpacer } from './safe-area/components'
+import SafeAreaSpacer from 'tauri-plugin-safe-area-api/safe-area/components/SafeAreaSpacer.vue'
 </script>
 
 <style lang="scss"></style>

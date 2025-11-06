@@ -2,10 +2,10 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import 'virtual:uno.css'
 import './style/global/default.scss'
-import { SafeArea } from './safe-area/SafeArea'
+import { SafeAreaManager } from 'tauri-plugin-safe-area-api'
 
 // 创建 SafeArea 实例
-const safeArea = new SafeArea()
+const safeArea = new SafeAreaManager()
 safeArea.init()
 safeArea.listen()
 
